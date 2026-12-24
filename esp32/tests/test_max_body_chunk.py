@@ -19,11 +19,12 @@ CORE = ROOT / "components/noise_core"
 
 # (name, CONFIG_SPIRAM, CONFIG_MUSE_ENABLED, CONFIG_HOMEHUB_TUNNEL, board option, daemon requests, value)
 CLASSES = [
-    ("C3 AI Passport", 0, 1, 0, "MUSE_BOARD_AI_PASSPORT", 1, 12217),
     ("AtomS3", 0, 1, 0, "MUSE_BOARD_M5STACK_ATOMS3", 1, 12217),
     ("Link without PSRAM (C6 no-PSRAM)", 0, 0, 0, "", 1, 12217),
     ("UI without PSRAM", 0, 1, 0, "", 1, 17337),
     ("Cardputer ADV", 0, 1, 0, "MUSE_BOARD_M5STACK_CARDPUTER_ADV", 1, 17337),
+    ("Cardputer v1.1", 0, 1, 0, "MUSE_BOARD_M5STACK_CARDPUTER_V11", 1, 17337),
+    ("C3 AI Passport", 0, 1, 0, "MUSE_BOARD_AI_PASSPORT", 1, 17337),
     ("CYD", 0, 0, 0, "HOMEHUB_LED_BACKEND_CYD_ILI9341", 1, 17337),
     ("PSRAM with UI", 1, 1, 0, "", 1, 65464),
     ("PSRAM with tunnel", 1, 0, 1, "", 1, 65464),
@@ -68,7 +69,8 @@ static void request_line() {
 }
 
 // A server frame carrying MAX_BODY_CHUNK bytes of data, as received: it must decrypt
-// into SVC_FRAME_SCRATCH, arrive whole in WS_RX_BUF_SIZE, and decode to the same data.
+// into SVC_FRAME_SCRATCH, arrive whole in WS_RX_BUF_SIZE, and decode to the same data,
+// with the build's own reassembly scratch (SR_SCRATCH: 4 KB on the AI Passport).
 static size_t frame_at_limit(int64_t stream, uint64_t chunk_id, uint32_t index, uint32_t total) {
     std::vector<uint8_t> data(MAX_BODY_CHUNK, 0xa5), svc(70000), env(70000), wire(70000);
     BodyChunkView chunk{ConstByteSpan(data.data(), data.size()), true};
@@ -84,7 +86,7 @@ static size_t frame_at_limit(int64_t stream, uint64_t chunk_id, uint32_t index, 
     DecodedTransportFrame transport;
     assert(DecodeTransportFrame(ConstByteSpan(wire.data(), w.size()), transport).ok());
     ConstByteSpan message = transport.payload;
-    std::vector<uint8_t> reassembly(SVC_FRAME_SCRATCH);
+    std::vector<uint8_t> reassembly(SR_SCRATCH);
     if (total == 1) {
         // A message in one transport frame takes the session's own path through the framer.
         OrderedTransportFramer framer;

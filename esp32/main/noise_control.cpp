@@ -263,8 +263,10 @@ static char s_noise_host[256] = NOISE_DEFAULT_HOST;
 // body writes into chunks this size (not Link's control and tunnel streams,
 // whose chunks keep their framing), and fails a Link invoke too large for one
 // rather than send it (a frame over SVC_FRAME_SCRATCH or WS_RX_BUF_SIZE ends
-// the session). Daemon replies aren't split: a large one still ends the
-// session (NOISE_CTRL_REQ_TOO_LARGE).
+// the session). Such a frame is one transport frame, which the framer hands
+// back where it lies, so SR_SCRATCH (4 KB on the AI Passport) never holds it.
+// Daemon replies aren't split: a large one still ends the session
+// (NOISE_CTRL_REQ_TOO_LARGE).
 static constexpr size_t MAX_BODY_CHUNK = ClientSession::MaxInboundBodyChunk(
     SVC_FRAME_SCRATCH < WS_RX_BUF_SIZE ? SVC_FRAME_SCRATCH : WS_RX_BUF_SIZE);
 static_assert(MAX_BODY_CHUNK >= ClientSession::kMinDeclaredBodyChunk,
