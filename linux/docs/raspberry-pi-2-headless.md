@@ -63,7 +63,7 @@ then adopt.
 sudo apt update
 sudo apt install -y git build-essential python3-dev
 
-git clone https://github.com/facebookincubator/muse-gadget-sdk
+git clone https://github.com/meta/muse-gadget-sdk
 cd muse-gadget-sdk/linux
 bash install.sh --from . --sdk-token mgst_... --no-pair --yes
 ```
@@ -79,7 +79,7 @@ Note the identity:
 
 ```sh
 sudo musegadget info
-# node id:   homelink-XXXXXX (when paired)
+# node id:   gadget-XXXXXX (when paired)
 # BLE name:  MuseGadgetXXXXXX
 # paired:    no
 ```
@@ -104,7 +104,7 @@ Then install there; the installer reuses the seeded identity and opens the
 pairing window:
 
 ```sh
-git clone https://github.com/facebookincubator/muse-gadget-sdk
+git clone https://github.com/meta/muse-gadget-sdk
 cd muse-gadget-sdk/linux
 bash install.sh --from . --yes
 ```
@@ -157,7 +157,7 @@ session and a registration, with no Bluetooth activity:
 ```
 VM fetch: 1 VMs
 link_client: Noise session established
-link_client: sent link.register as homelink-XXXXXX
+link_client: sent link.register as gadget-XXXXXX
 link_client: registered with the Muse
 ```
 
